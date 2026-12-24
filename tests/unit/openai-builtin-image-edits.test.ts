@@ -712,6 +712,47 @@ test("invalid native OpenAI edit options are rejected with 400 before the upstre
   assert.equal(calls.length, 0, "no invalid option reaches OpenAI");
 });
 
+test("Agnes-backed edits skip only proven OpenAI native-option rejection, not upstream 400", async (t) => {
+  await seedConnection();
+  await seedOpenRouterConnection();
+  await createProviderConnection({
+    provider: "agnes",
+    authType: "apikey",
+    name: "agnes-edit-backup",
+    apiKey: "agnes-edit-fixture",
+    isActive: true,
+    testStatus: "active",
+  });
+  const comboName = "native-option-then-healthy-backup";
+  await createCombo({
+    name: comboName,
+    strategy: "priority",
+    models: [MODEL, OPENROUTER_MODEL, "agnes/agnes-image-2.5-flash"],
+  });
+  const urls = mockMixedUpstream(t, 400);
+  const direct = await POST(request(jsonBody({ output_format: "bmp" })));
+  assert.equal(direct.status, 400);
+  assert.match((await direct.json()).error.message, /Invalid OpenAI image edit options/);
+  const invalidSharedControl = await POST(request(jsonBody({ model: comboName, quality: 42 })));
+  assert.equal(invalidSharedControl.status, 400);
+  assert.match((await invalidSharedControl.json()).error.message, /Invalid image edit quality/);
+  assert.deepEqual(urls, [], "direct and invalid request-level controls never submit");
+
+  await expectImage(jsonBody({ model: comboName, output_format: "bmp" }));
+  assert.deepEqual(
+    urls,
+    ["https://openrouter.ai/api/v1/images"],
+    "only the compatible backup gets the edit"
+  );
+  const rejected = await POST(request(jsonBody({ model: comboName, output_format: "png" })));
+  assert.equal(rejected.status, 400);
+  assert.deepEqual(
+    urls,
+    ["https://openrouter.ai/api/v1/images", ENDPOINT],
+    "actual upstream 400 never retries"
+  );
+});
+
 test("valid native OpenAI edit options still pass, and a blank output_format stays ignored", async (t) => {
   await seedConnection();
   const calls = mockUpstream(t);
@@ -721,4 +762,24 @@ test("valid native OpenAI edit options still pass, and a blank output_format sta
   assert.equal(calls[0].form.get("output_compression"), "40");
   assert.equal(calls[1].form.has("output_format"), false);
   assert.equal(calls[1].form.has("frame_count"), false);
+});
+
+test("successful unassigned native OpenAI lookup still honors an operator environment proxy", async (t) => {
+  await seedConnection();
+  const env = ["HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy"] as const;
+  const previous = Object.fromEntries(env.map((key) => [key, process.env[key]]));
+  process.env.HTTPS_PROXY = "http://127.0.0.1:9";
+  delete process.env.https_proxy;
+  delete process.env.NO_PROXY;
+  delete process.env.no_proxy;
+  t.after(() => {
+    for (const key of env) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  });
+  const calls = mockUpstream(t);
+  await expectImage(jsonBody());
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].proxyUrl, "http://127.0.0.1:9");
 });
