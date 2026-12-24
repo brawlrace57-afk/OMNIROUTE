@@ -48,7 +48,7 @@ import {
   notifyCoolingOptOutEnabled,
   registerCoolingOptOutResolver,
 } from "@omniroute/open-sse/services/coolingOptOut.ts";
-import { applyAutomaticDisableMarker } from "@/lib/providers/operatorDisable";
+import { applyAutomaticDisableMarker, keepDisableMarkers } from "@/lib/providers/operatorDisable";
 import { isRetestAutoDisabledEnabled } from "@/lib/credentialHealth/retestAutoDisabledFlag";
 import { ensureProviderSpecificDataSecretsEncrypted } from "./providers/migrations";
 import { bumpProxyConfigGeneration, getSettings } from "./settings";
@@ -74,6 +74,7 @@ import { sameQwenworkEnterpriseIdentity } from "@/lib/providers/qwenworkIdentity
 import { hasCoolingOptOut, stripTransientCoolingForOptOut } from "./providers/coolingOptOut";
 import { invalidateCoolingOptOutCache, isConnectionCoolingDisabled } from "./providers/rateLimit";
 import { sameM365Account } from "@/lib/providers/m365Identity";
+import { hasQuarantineMembership } from "./securityQuarantineStorage";
 import {
   notifyOnExpiredTransition,
   type ConnectionAuthFailureContext,
@@ -751,6 +752,17 @@ export async function createProviderConnection(data: JsonRecord) {
       }
     }
     db.transaction(() => {
+      if (hasQuarantineMembership(db, existingId)) {
+        merged.isActive = false;
+        persistence.isActive = false;
+        // A refused activation must not also erase why the connection was off.
+        const kept = keepDisableMarkers(
+          toRecord(decryptConnectionFields({ ...rawExisting }).providerSpecificData),
+          merged.providerSpecificData
+        );
+        merged.providerSpecificData = kept;
+        persistence.providerSpecificData = kept;
+      }
       if (promotedCodexIdentity) {
         reconcileCodexUsageHistory(db, {
           connectionId: existingId,
@@ -1333,6 +1345,14 @@ export async function updateProviderConnection(
     if (storedRefreshTokenDiffers(id, existingCamel, opts)) return null;
     const updateData = applyApiKeyMerge(data, existingCamel, opts?.mergeApiKey);
     const merged = buildMergedConnectionUpdate(updateData, existingCamel, opts);
+    if (hasQuarantineMembership(db, id)) {
+      merged.isActive = false;
+      // A refused activation must not also erase why the connection was off.
+      merged.providerSpecificData = keepDisableMarkers(
+        toRecord(existingCamel.providerSpecificData),
+        merged.providerSpecificData
+      );
+    }
     const existingRecord = toRecord(existing);
 
     if (!canApplyCodexConnectionUpdate(id, merged, existingCamel, opts?.expectedCodexFence)) {
