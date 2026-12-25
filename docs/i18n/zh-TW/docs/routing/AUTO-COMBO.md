@@ -304,13 +304,13 @@ curl -sS http://localhost:20128/v1/chat/completions \
 
 ## 所有路由策略
 
-OmniRoute的組合引擎支持**22種路由策略**（在`src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`中聲明）。 Auto Combo引擎本身暴露在`auto`策略下；其他可用於持久組合。
+OmniRoute的組合引擎支持**22種路由策略**（在`src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`中聲明）。 Auto Combo引擎本身是在`auto`策略下暴露的；其他可用於持久組合。
 
 | 策略                | 描述                                                                                                                                                                                                                                                       |
 | :------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `priority`          | 具有明確優先順序的第一目標有序列表                                                                                                                                                                                                                         |
 | `weighted`          | 根據目標重量按比例隨機抽取；其他目標成為後備目標（見下文）                                                                                                                                                                                                 |
-| `round-robin`       | 按黏性批次依序循環瀏覽目標（預設情況下每個目標 3 次成功；見下文）                                                                                                                                                                                          |
+| `round-robin`       | 按黏性批次依序循環遍歷目標（預設情況下每個目標 3 次成功；見下文）                                                                                                                                                                                          |
 | `context-relay`     | 當對話轉移到另一個帳戶時，優先順序加上移交摘要                                                                                                                                                                                                             |
 | `fill-first`        | 完成每個目標的配額，然後再轉到下一個目標                                                                                                                                                                                                                   |
 | `p2c`               | 對兩個目標進行採樣，並選擇更健康、更快的一個                                                                                                                                                                                                               |
@@ -341,21 +341,22 @@ OmniRoute的組合引擎支持**22種路由策略**（在`src/shared/constants/r
 
 例如，短請求可以保留已儲存的順序，而長請求可以先嘗試排名較低的模型。如果估計請求超出目標的已知上下文限制並且仍然存在多個候選者，則相容性過濾器可以提升看起來合適的目標。估算可以包括輸入預算和請求的輸出預算。提升的目標保持其保存的順序，上下文視窗過小或未知的目標也按照保存的順序跟隨它們。過小的或未知的上下文視窗本身並不是硬性排除。一種情況仍然對擬合目標重新排序：當估計值高於手動上下文覆蓋但不超過其五倍時，首先是具有存儲覆蓋的擬合目標，然後是手動覆蓋目標，然後是其限制僅來自目錄的擬合目標。儲存的覆蓋範圍可以來自自動模型發現以及操作員編輯。
 
-預設關閉的組合選項`demoteZeroOutputHeadroom`也允許請求的輸出更改順序。啟用此功能後，當請求要求推理且推理目標的已知輸出上限等於`max_tokens`時，會在其之前嘗試具有已知較大上限的後續目標，因為推理可以在答案開始之前使用整個預算。在組合的高級設定中將其打開（“首先嘗試具有更多輸出空間的模型”）或在組合的`config`中設定它。全域組合預設值和提供者覆蓋拒絕它。
+預設關閉的組合選項`demoteZeroOutputHeadroom`也允許請求的輸出更改順序。启用此功能后，当请求要求推理并且推理目标的已知输出上限等于`max_tokens`时，会在其之前尝试具有已知较大上限的后续目标，因为推理可以在答案开始之前使用整个预算。在組合的高級設定中將其打開（“首先嘗試具有更多輸出空間的模型”）或在組合的`config`中設定它。全域組合預設值和提供者覆蓋拒絕它。
 
 此選項僅更改順序。它永遠不會提高客戶端的`max_tokens`，因此它本身會向具有較大上限（`open-sse/services/reasoningTokenBuffer.ts`）的目標發送相同的值。較大的天花板用於兩種情況：
 
 - OpenAI 格式的請求會傳送到具有數位思考預算的 Claude 格式的目標。翻譯器將該預算加到`max_tokens`，直到目標上限 (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`)。
 - `OMNIROUTE_REASONING_MIN_BUDGET`設定為高於請求值。然後OmniRoute將`max_tokens`提升到該樓層，直到目標的上限。
 
-有四件事限制了這個改變：
+有五件事限制了這種改變：
 
 - 僅在配額耗盡時才推進的目標將保留其位置，且後續目標不會提前。
-- 在`weighted`組合中，步數為`0`的目標永遠不會向前移動。它仍然是一個後備。
+- 在`weighted`組合中，步數為`0`的目標永遠不會向前移動。它仍然是一个后备。
 - 具有未知上下文視窗的目標永遠不會通過已知適合的目標。
-- `outputLimitAdvisory: true`保留保存的順序。
+- 沒有目標從一個上下文組移動到另一個上下文組。當估計請求超出目標的已知上下文限制時，具有儲存的上下文覆蓋的擬合目標形成一個群組，該組保持在僅目錄目標之前，即使沒有剩餘輸出空間。 `priority`和`auto`僅當估計值高於手動上下文覆蓋但不超過其五倍 (`open-sse/services/combo/comboStructure.ts`) 時才拆分組。
+- `outputLimitAdvisory: true` keeps the saved order.
 
-此選項在`round-robin`、 `jev`、 `fusion`和`pipeline`組合中無效。它也不會重新排序使用`nestedComboMode: "execute"`運行嵌套組合的組合的條目；嵌套組合遵循其自己的設定。在`cost-optimized`、 `least-used`和`random`等策略中，提示快取關聯稍後運行，並且可以再次對目標重新排序。
+此選項在`round-robin`、 `jev`、 `fusion`和`pipeline`組合中無效。它也不會重新排序使用`nestedComboMode: "execute"`運行嵌套組合的組合的條目；嵌套組合遵循其自己的設定。在`cost-optimized`、 `least-used`和`random`等策略中，提示快取關聯稍後運行，並且可以再次對目標重新排序。在`context-relay`中，只有當客戶端在頂層或`metadata` (`open-sse/services/combo/targetResolution.ts`) 中發送`prompt_cache_key`時才會發生這種情況。
 
 另外，如果啟用了`evalRouting` ，則符合條件的最近評估結果可以在相容性過濾器運行之前對目標重新排序。
 

@@ -266,13 +266,13 @@ curl -sS http://localhost:20128/v1/chat/completions \
 
 ## 所有路由策略
 
-OmniRoute的组合引擎支持**22种路由策略**（在`src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`中声明）。 Auto Combo引擎本身暴露在`auto`策略下；其他可用于持久组合。
+OmniRoute的组合引擎支持**22种路由策略**（在`src/shared/constants/routingStrategies.ts` → `ROUTING_STRATEGY_VALUES`中声明）。 Auto Combo引擎本身是在`auto`策略下暴露的；其他可用于持久组合。
 
 | 战略                | 描述                                                                                                                                                                                                                                                   |
 | :------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `priority`          | 具有明确优先级的第一目标有序列表                                                                                                                                                                                                                       |
 | `weighted`          | 根据目标重量按比例随机抽取；其他目标成为后备目标（见下文）                                                                                                                                                                                             |
-| `round-robin`       | 按粘性批次按顺序循环浏览目标（默认情况下每个目标 3 次成功；见下文）                                                                                                                                                                                    |
+| `round-robin`       | 按粘性批次按顺序循环遍历目标（默认情况下每个目标 3 次成功；见下文）                                                                                                                                                                                    |
 | `context-relay`     | 当对话转移到另一个帐户时，优先顺序加上移交摘要                                                                                                                                                                                                         |
 | `fill-first`        | 完成每个目标的配额，然后再转到下一个目标                                                                                                                                                                                                               |
 | `p2c`               | 对两个目标进行采样，并选择更健康、更快的一个                                                                                                                                                                                                           |
@@ -310,14 +310,15 @@ OmniRoute的组合引擎支持**22种路由策略**（在`src/shared/constants/r
 - OpenAI 格式的请求会发送到带有数字思维预算的 Claude 格式的目标。翻译器将该预算添加到`max_tokens`，直到目标上限 (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`)。
 - `OMNIROUTE_REASONING_MIN_BUDGET`设置为高于请求值。然后OmniRoute将`max_tokens`提升到该楼层，直到目标的上限。
 
-有四件事限制了这种变化：
+有五件事限制了这种变化：
 
 - 仅在配额耗尽时才推进的目标将保留其位置，并且后续目标不会提前。
 - 在`weighted`组合中，步数为`0`的目标永远不会向前移动。它仍然是一个后备。
 - 具有未知上下文窗口的目标永远不会通过已知适合的目标。
+- 没有目标从一个上下文组移动到另一上下文组。当估计请求超出目标的已知上下文限制时，具有存储的上下文覆盖的拟合目标形成一个组，该组保持在仅目录目标之前，即使没有剩余输出空间。 `priority`和`auto`仅当估计值高于手动上下文覆盖但不超过其五倍 (`open-sse/services/combo/comboStructure.ts`) 时才拆分组。
 - `outputLimitAdvisory: true`保留保存的顺序。
 
-该选项在`round-robin`、 `jev`、 `fusion`和`pipeline`组合中无效。它也不会重新排序使用`nestedComboMode: "execute"`运行嵌套组合的组合的条目； the nested combo follows its own setting.在`cost-optimized`、 `least-used`和`random`等策略中，提示缓存关联稍后运行，并且可以再次对目标重新排序。
+该选项在`round-robin`、 `jev`、 `fusion`和`pipeline`组合中无效。它也不会重新排序使用`nestedComboMode: "execute"`运行嵌套组合的组合的条目；嵌套组合遵循其自己的设置。在`cost-optimized`、 `least-used`和`random`等策略中，提示缓存关联稍后运行，并且可以再次对目标重新排序。在`context-relay`中，只有当客户端在顶层或`metadata` (`open-sse/services/combo/targetResolution.ts`) 中发送`prompt_cache_key`时才会发生这种情况。
 
 另外，如果启用了`evalRouting` ，则符合条件的最近评估结果可以在兼容性过滤器运行之前对目标重新排序。
 
@@ -325,14 +326,14 @@ OmniRoute的组合引擎支持**22种路由策略**（在`src/shared/constants/r
 
 ### `weighted`语义
 
-`weighted`是一个**proportional random draw per request** (`open-sse/services/combo/targetSorters.ts` → `selectWeightedTarget`), not an equalizer:
+`weighted`是一个**根据请求按比例随机抽取**(`open-sse/services/combo/targetSorters.ts` → `selectWeightedTarget`)，不是均衡器：
 
-- 每个请求都会吸引**一**step with probability `weight / totalWeight`;其余步骤按权重降序排列，作为该请求的后备链。
-- A step whose weight is `0` (or missing) is**从未画过**虽然任何其他步骤的权重为> 0 —但它只能在绘制的步骤失败后作为后备。仅当**全部**weights are 0 does selection become uniform.
+- 每个请求都会吸引**一**以概率`weight / totalWeight`步进；其余步骤按权重降序排列，作为该请求的后备链。
+- 权重为`0` （或缺失）的步骤是**从未画过**虽然任何其他步骤的权重为> 0 —但它只能在绘制的步骤失败后作为后备。仅当**全部**权重为 0 时选择变得均匀。
 - 目标全部不可用的—提供者断路器`OPEN`、连接冷却、模型锁定—的步骤都会在发生之前从抽签中删除（`open-sse/services/combo/targetResolution.ts`），因此单个健康的步骤可以暂时赢得每个请求。
 - `stickyWeightedLimit` （组合配置，默认`1` =关闭）在重新绘制之前固定多次连续成功的绘制步骤。
 
-For strict rotation use `round-robin`; `weighted`上的相同权重给出了统计—而不是严格的—平衡。
+对于严格轮换，请使用`round-robin`； `weighted`上的相同权重给出了统计—而不是严格的—平衡。
 
 ### 代理管道模式
 

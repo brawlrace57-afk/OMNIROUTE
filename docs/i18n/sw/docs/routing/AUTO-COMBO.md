@@ -343,25 +343,26 @@ Mkakati `jev` hupiga simu TypeSafe zinazolipishwa tu wakati `COMBO_JEV_STRATEGY_
 
 ### Agizo la kipaumbele na utangamano wa ombi
 
-`priority` huanza na mpangilio uliohifadhiwa kwenye mchanganyiko. Huo ndio msingi, sio ahadi kwamba lengo la kwanza lililosanidiwa litajaribiwa kwa kila ombi.
+`priority` huanza na agizo lililohifadhiwa kwenye mchanganyiko. Huo ndio msingi, sio ahadi kwamba lengo la kwanza lililosanidiwa litajaribiwa kwa kila ombi.
 
 Kwa mfano, ombi fupi linaweza kuweka agizo lililohifadhiwa, wakati ombi refu linaweza kujaribu mfano wa kiwango cha chini kwanza. Ikiwa ombi linakadiriwa kuzidi kikomo cha muktadha kinachojulikana cha mtu anayelengwa na watahiniwa wengi kusalia, kichujio cha uoanifu kinaweza kukuza malengo ambayo yanaonekana kufaa. Kadirio linaweza kujumuisha ingizo na bajeti ya pato iliyoombwa. Malengo yaliyopandishwa huweka mpangilio wao uliohifadhiwa, na walengwa walio na dirisha la muktadha mdogo au lisilojulikana huwafuata, pia kwa mpangilio uliohifadhiwa. Dirisha la muktadha lisilo na ukubwa wa chini au lisilojulikana sio, peke yake, kutengwa kwa bidii. Kesi moja bado hupanga upya shabaha zinazofaa: wakati makadirio yako juu ya ubatilishaji wa muktadha wa mwongozo lakini sio zaidi ya mara tano, shabaha zinazofaa zilizo na ubatilishaji uliohifadhiwa huenda kwanza, kisha lengo lile la kubatilisha kwa mikono, kisha shabaha zinazofaa ambazo kikomo chake hutoka kwenye katalogi pekee. Ubatilishaji uliohifadhiwa unaweza kutoka kwa ugunduzi wa kiotomatiki wa muundo na vile vile uhariri wa opereta.
 
-Chaguo la combo `demoteZeroOutputHeadroom`, mbali na chaguo-msingi, huruhusu pato lililoombwa kubadilisha mpangilio pia. Imewashwa, ombi linapouliza hoja na dari inayojulikana ya mlengwa ni sawa na `max_tokens`, shabaha za baadaye zilizo na dari kubwa inayojulikana hujaribiwa kabla yake, kwa sababu hoja inaweza kutumia bajeti nzima kabla ya jibu kuanza. Iwashe katika mipangilio ya kina ya mseto ("Jaribu miundo iliyo na chumba zaidi cha kutoa kwanza") au iweke kwenye mchanganyiko `config`. Michanganyiko-msingi ya kimataifa na mtoa huduma anaibatilisha ikatae.
+Chaguo la combo `demoteZeroOutputHeadroom`, mbali na chaguo-msingi, huruhusu pato lililoombwa kubadilisha mpangilio pia. Imewashwa, ombi linapouliza hoja na dari inayojulikana ya mlengwa ni sawa na `max_tokens`, shabaha za baadaye zilizo na dari kubwa inayojulikana hujaribiwa kabla yake, kwa sababu hoja inaweza kutumia bajeti nzima kabla ya jibu kuanza. Iwashe katika mipangilio ya kina ya mseto ("Jaribu miundo iliyo na chumba zaidi cha kutoa kwanza") au iweke kwenye mchanganyiko `config`. Michanganyiko chaguomsingi ya mseto wa kimataifa na mtoa huduma anaibatilisha ikatae.
 
-Chaguo hubadilisha tu mpangilio. Kamwe hainyanyui `max_tokens` ya mteja, kwa hivyo yenyewe hutuma thamani sawa kwa lengo na dari kubwa (`open-sse/services/reasoningTokenBuffer.ts`). Dari kubwa hutumiwa katika kesi mbili:
+Chaguo hubadilisha tu mpangilio. Kamwe hainyanyui `max_tokens` ya mteja, kwa hivyo yenyewe hutuma dhamana sawa kwa lengo na dari kubwa (`open-sse/services/reasoningTokenBuffer.ts`). Dari kubwa hutumiwa katika kesi mbili:
 
 - Ombi la umbizo la OpenAI huenda kwa lengo la umbizo la Claude lenye bajeti ya kufikirika ya nambari. Mfasiri anaongeza bajeti hiyo kwa `max_tokens`, hadi kiwango cha mlengwa (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` imewekwa juu ya thamani iliyoombwa. OmniRoute kisha inainua `max_tokens` kwa sakafu hiyo, hadi dari ya lengo.
 
-Mambo manne yanazuia mabadiliko:
+Mambo matano hupunguza mabadiliko:
 
 - Lengo lililowekwa la kusonga mbele tu kwa kumalizika kwa mgawo huhifadhi mahali pake, na hakuna lengo la baadaye linalosonga mbele yake.
-- Katika mseto wa `weighted`, mlengwa ambaye hatua yake ina uzito `0` kamwe hasogei mbele. Inabakia kuwa mrejesho.
+- Katika mseto `weighted`, mlengwa ambaye hatua yake ina uzito `0` kamwe hasogei mbele. Inabakia kuwa mrejesho.
 - Lengo lililo na dirisha la muktadha lisilojulikana kamwe halipiti lile linalojulikana kutoshea.
+- Hakuna lengo linalosogezwa kutoka kundi moja la muktadha hadi lingine. Wakati ombi linakadiriwa kuzidi kikomo cha muktadha kinachojulikana cha lengwa, shabaha zinazofaa zilizo na ubatilishaji wa muktadha uliohifadhiwa huunda kikundi ambacho hukaa mbele ya zile za katalogi pekee, hata bila nafasi ya kutoa iliyobaki. `priority` na `auto` hugawanya vikundi wakati tu makadirio yako juu ya muktadha wa mwongozo lakini sio zaidi ya mara tano (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` huweka utaratibu uliohifadhiwa.
 
-Chaguo halina athari katika michanganyiko ya `round-robin`, `jev`, `fusion` na `pipeline`. Pia haipangi upya maingizo ya mseto unaoendesha mseto wa kiota na `nestedComboMode: "execute"`; mseto uliowekwa kiota hufuata mpangilio wake. Katika mikakati kama vile `cost-optimized`, `least-used` na `random`, prompt-cache affinity huendeshwa baadaye na inaweza kupanga upya malengo tena.
+Chaguo halina athari katika michanganyiko ya `round-robin`, `jev`, `fusion` na `pipeline`. Pia haipangi upya maingizo ya mseto unaoendesha mseto wa kiota na `nestedComboMode: "execute"`; mseto uliowekwa kiota hufuata mpangilio wake. Katika mikakati kama vile `cost-optimized`, `least-used` na `random`, prompt-cache affinity huendeshwa baadaye na inaweza kupanga upya malengo tena. Katika `context-relay` hiyo hutokea tu wakati mteja anatuma `prompt_cache_key`, katika ngazi ya juu au katika `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Kando, `evalRouting` ikiwashwa, matokeo ya tathmini ya hivi majuzi yanayostahiki yanaweza kupanga upya malengo kabla ya kichujio cha uoanifu kufanya kazi.
 

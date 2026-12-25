@@ -363,23 +363,24 @@ OmniRoute ning kombinatsiyalangan dvigatelini qo'llab-quvvatlaydi** 22 marshrutl
 
 `priority` kombinatsiyada saqlangan tartib bilan boshlanadi. Bu har bir so'rov uchun birinchi sozlangan maqsadni sinab ko'rish va'dasi emas, balki asosiy hisoblanadi.
 
-Misol uchun, qisqa so'rov saqlangan tartibni saqlab qolishi mumkin, uzoq so'rov esa birinchi navbatda pastroq modelni sinab ko'rishi mumkin. Agar so‘rov maqsadning ma’lum kontekst chegarasidan oshib ketgan bo‘lsa va bir nechta nomzod qolsa, moslik filtri mos keladigan maqsadlarni ilgari surishi mumkin. Smeta kirish va so'ralgan chiqish byudjetini o'z ichiga olishi mumkin. Taqdim etilgan maqsadlar o'zlarining saqlangan tartibini saqlaydi va kichik o'lchamli yoki noma'lum kontekst oynasi bo'lgan nishonlar ularni saqlangan tartibda kuzatib boradi. Kichik o'lchamli yoki noma'lum kontekst oynasi o'z-o'zidan qiyin istisno emas. Bitta holat hali ham mos keladigan maqsadlarni qayta tartiblaydi: agar smeta qo‘lda kontekstni bekor qilishdan yuqori bo‘lsa, lekin undan ko‘pi bilan besh baravar ko‘p bo‘lmasa, avval saqlangan bekor qilish bilan mos keladigan maqsadlar, so‘ngra qo‘lda bekor qilish maqsadi, so‘ngra chegarasi faqat katalogdan kelib chiqadigan mos keladigan maqsadlar. Saqlangan bekor qilish avtomatik modelni topish, shuningdek, operatorni tahrirlashdan kelib chiqishi mumkin.
+Misol uchun, qisqa so'rov saqlangan tartibni saqlab qolishi mumkin, uzoq so'rov esa avval pastroq modelni sinab ko'rishi mumkin. Agar so‘rov maqsadning ma’lum kontekst chegarasidan oshib ketgan bo‘lsa va bir nechta nomzod qolsa, moslik filtri mos keladigan maqsadlarni ilgari surishi mumkin. Smeta kirish va so'ralgan chiqish byudjetini o'z ichiga olishi mumkin. Taqdim etilgan maqsadlar o'zlarining saqlangan tartibini saqlaydi va kichik o'lchamli yoki noma'lum kontekst oynasi bo'lgan nishonlar ularni saqlangan tartibda kuzatib boradi. Kichik o'lchamli yoki noma'lum kontekst oynasi o'z-o'zidan qiyin istisno emas. Bitta holat hali ham mos keladigan maqsadlarni qayta tartiblaydi: agar smeta qo‘lda kontekstni bekor qilishdan yuqori bo‘lsa, lekin undan ko‘pi bilan besh baravar ko‘p bo‘lmasa, avval saqlangan bekor qilish bilan mos keladigan maqsadlar, so‘ngra qo‘lda bekor qilish maqsadi, so‘ngra chegarasi faqat katalogdan kelib chiqadigan mos keladigan maqsadlar. Saqlangan bekor qilish avtomatik modelni topish, shuningdek, operatorni tahrirlashdan kelib chiqishi mumkin.
 
 Kombo opsiyasi `demoteZeroOutputHeadroom` sukut bo'yicha o'chirilgan bo'lib, so'ralgan chiqish tartibini ham o'zgartirishga imkon beradi. Uning yoqilganida, so'rov asoslashni so'raganda va fikrlash maqsadining ma'lum chiqish shifti `max_tokens` teng bo'lsa, undan oldin ma'lum kattaroq shiftga ega keyingi maqsadlar sinab ko'riladi, chunki javob boshlanishidan oldin mulohaza yuritish butun byudjetdan foydalanishi mumkin. Uni kombinatsiyaning kengaytirilgan sozlamalarida yoqing ("Avval ko'proq chiqish xonasi bo'lgan modellarni sinab ko'ring") yoki uni kombinatsiyaning `config` ga o'rnating. Global kombinatsiya sukut bo'yicha va provayder uni bekor qiladi.
 
 Variant faqat tartibni o'zgartiradi. U hech qachon mijozning `max_tokens` ko'tarmaydi, shuning uchun u o'z-o'zidan kattaroq shiftga (`open-sse/services/reasoningTokenBuffer.ts`) bir xil qiymatni maqsadga yuboradi. Kattaroq shift ikki holatda qo'llaniladi:
 
 - OpenAI formatidagi so'rov raqamli fikrlash byudjeti bilan Klod formatidagi maqsadga o'tadi. Tarjimon o'sha byudjetni `max_tokens` ga, maqsadning shiftiga (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`) qo'shadi.
-- `OMNIROUTE_REASONING_MIN_BUDGET` so'ralgan qiymatdan yuqoriga o'rnatiladi. OmniRoute keyin `max_tokens` o'sha qavatga, nishonning shiftiga ko'taradi.
+- `OMNIROUTE_REASONING_MIN_BUDGET` so'ralgan qiymatdan yuqori o'rnatiladi. OmniRoute keyin `max_tokens` o'sha qavatga, nishonning shiftiga ko'taradi.
 
-To'rt narsa o'zgarishni cheklaydi:
+Besh narsa o'zgarishni cheklaydi:
 
-- Faqat kvotalar tugashi bilan oldinga siljish uchun belgilangan maqsad o'z o'rnini saqlab qoladi va undan keyingi hech qanday maqsad oldinga siljimaydi.
+- Faqat kvotalar tugashi bilan oldinga siljish uchun qo'yilgan maqsad o'z o'rnini saqlab qoladi va hech qanday keyingi maqsad undan oldinga siljimaydi.
 - `weighted` kombinatsiyasida qadami og'irligi `0` bo'lgan nishon hech qachon oldinga siljimaydi. Bu zaxira bo'lib qoladi.
 - Noma'lum kontekst oynasiga ega bo'lgan maqsad hech qachon mos kelishi ma'lum bo'lgan oynadan o'tmaydi.
+- Hech qanday maqsad bir kontekst guruhidan boshqasiga o'tmaydi. Agar so‘rov maqsadning ma’lum kontekst chegarasidan oshib ketgan bo‘lsa, saqlangan kontekstni bekor qilish bilan mos keladigan maqsadlar, hatto chiqish xonasi qolmasa ham, faqat katalogdagilardan oldinda turadigan guruhni tashkil qiladi. `priority` va `auto` guruhlarni faqat taxmin qo‘lda kontekstni bekor qilishdan yuqori bo‘lsa, lekin undan besh baravar ko‘p bo‘lmaganda ajratadi (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` saqlangan tartibni saqlaydi.
 
-Variant `round-robin`, `jev`, `fusion` va `pipeline` kombinatsiyalarida ta'sir qilmaydi. Bundan tashqari, `nestedComboMode: "execute"` bilan ichki o'rnatilgan kombinatsiyani ishga tushiradigan kombinatsiya yozuvlarini qayta tartiblamaydi; o'rnatilgan kombinatsiya o'z sozlamalariga amal qiladi. `cost-optimized`, `least-used` va `random` kabi strategiyalarda tezkor keshga yaqinlik keyinroq ishlaydi va maqsadlarni qayta tartiblashi mumkin.
+Variant `round-robin`, `jev`, `fusion` va `pipeline` kombinatsiyalarida ta'sir qilmaydi. Bundan tashqari, `nestedComboMode: "execute"` bilan ichki o'rnatilgan kombinatsiyani ishga tushiradigan kombinatsiya yozuvlarini qayta tartiblamaydi; o'rnatilgan kombinatsiya o'z sozlamalariga amal qiladi. `cost-optimized`, `least-used` va `random` kabi strategiyalarda tezkor keshga yaqinlik keyinroq ishlaydi va maqsadlarni qayta tartiblashi mumkin. `context-relay` da bu faqat mijoz `prompt_cache_key`, yuqori darajada yoki `metadata` (`open-sse/services/combo/targetResolution.ts`) da yuborganda sodir bo'ladi.
 
 Alohida, agar `evalRouting` yoqilgan bo'lsa, mos keladigan so'nggi baholash natijalari moslik filtri ishga tushishidan oldin maqsadlarni qayta tartiblashi mumkin.
 
@@ -396,7 +397,7 @@ Tartibdagi o'zgarishlarni o'rganayotganda, saqlangan ro'yxat bilan haqiqiy so'ro
 
 Qattiq aylanish uchun `round-robin` foydalaning; `weighted` bo'yicha teng og'irliklar statistik — emas, balki qat'iy — balansini beradi.
 
-### Agentlik quvuri rejimi
+### Agent quvuri rejimi
 
 Kamida ikkita modelga ega `pipeline` kombinatsiyasi `config.agenticOrchestration.enabled` bilan planner/executor marshrutlashni tanlashi mumkin. Birinchi maqsad rejalashtirish va yakuniy javoblarga ega; ikkinchi maqsad mijozga tegishli vosita qo'ng'iroqlarini chiqaradi. OmniRoute so'rov protokolidan asbob-natija davomini aniqlaydi, rejalashtiruvchidan boshqa vosita bosqichi kerakmi yoki yo'qligini so'raydi va dinamik ravishda ijrochi yoki rejalashtiruvchini mijoz oldida turgan yakuniy bosqichga aylantiradi.
 

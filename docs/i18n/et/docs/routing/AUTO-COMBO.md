@@ -365,21 +365,22 @@ OmniRoute kombineeritud mootori toed** 22 marsruutimisstrateegiat** (deklareerit
 
 Näiteks võib lühike päring säilitada salvestatud tellimuse, samas kui pikk päring võib kõigepealt proovida madalama asetusega mudelit. Kui taotlus ületab hinnanguliselt sihtmärgi teadaoleva kontekstipiirangu ja järele jääb mitu kandidaati, võib ühilduvusfilter reklaamida sihtmärke, mis näivad sobivat. Hinnang võib sisaldada nii sisendit kui ka taotletud väljundeelarvet. Reklaamitud sihtmärgid säilitavad oma salvestatud järjestuse ja alamõõdulise või tundmatu kontekstiaknaga sihtmärgid järgivad neid, samuti salvestatud järjekorras. Alamõõduline või tundmatu konteksti aken ei ole iseenesest raske välistamine. Ühel juhul järjestatakse ikka sobitussihid ümber: kui hinnang ületab käsitsi konteksti alistamist, kuid mitte rohkem kui viis korda, lähevad kõigepealt salvestatud alistamisega sobitussihid, seejärel käsitsi alistamise sihtmärk ja seejärel sobitussihid, mille piirang pärineb ainult kataloogist. Salvestatud alistamine võib tuleneda nii automaatsest mudelituvastusest kui ka operaatori redigeerimisest.
 
-Kombineeritud valik `demoteZeroOutputHeadroom`, mis on vaikimisi välja lülitatud, võimaldab ka soovitud väljundil järjekorda muuta. Kui see on sisse lülitatud, kui päring küsib arutluskäiku ja arutlusobjekti teadaolev väljundi ülemmäär võrdub `max_tokens`, proovitakse enne seda teadaolevalt suurema ülemmääraga hilisemaid sihtmärke, sest arutlus võib kasutada kogu eelarvet enne vastuse algust. Lülitage see sisse kombinatsiooni täpsemates seadetes ("Proovige kõigepealt mudeleid, millel on rohkem väljundruumi") või määrake see kombinatsiooni `config`. Globaalne kombinatsioon vaikimisi ja pakkuja tühistab selle.
+Kombineeritud valik `demoteZeroOutputHeadroom`, mis on vaikimisi välja lülitatud, võimaldab ka soovitud väljundil järjekorda muuta. With it on, when a request asks for reasoning and a reasoning target's known output ceiling equals `max_tokens`, the later targets with a known larger ceiling are tried before it, because reasoning can use the whole budget before the answer starts. Lülitage see sisse kombinatsiooni täpsemates seadetes ("Proovige kõigepealt mudeleid, millel on rohkem väljundruumi") või määrake see kombinatsiooni `config`. Globaalne kombinatsioon vaikimisi ja pakkuja tühistab selle.
 
 Valik muudab ainult järjekorda. See ei tõsta kunagi kliendi `max_tokens`, seega saadab see iseenesest sama väärtuse suurema laega (`open-sse/services/reasoningTokenBuffer.ts`) sihtmärgile. Suuremat lage kasutatakse kahel juhul:
 
 - OpenAI-vormingus taotlus suunatakse numbrilise mõtlemise eelarvega Claude-vormingus sihtmärgile. Tõlkija lisab selle eelarve `max_tokens` kuni sihtmärgi laeni (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` on seatud nõutavast väärtusest kõrgemale. Seejärel tõstab OmniRoute `max_tokens` sellele korrusele kuni sihtmärgi laeni.
 
-Muutust piirab neli asja:
+Muutust piirab viis asja:
 
 - Eesmärk, mis on seatud ainult kvoodi ammendumise korral, säilitab oma koha ja ükski hilisem sihtmärk ei liigu sellest ette.
 - `weighted` kombos ei liigu sihtmärk, mille sammul on kaal `0` kunagi ette. See jääb tagavaraks.
 - Tundmatu kontekstiaknaga sihtmärk ei möödu kunagi sellest, mis teadaolevalt sobib.
+- Ükski sihtmärk ei liigu ühest kontekstirühmast teise. Kui taotlus ületab hinnanguliselt sihtmärgi teadaoleva kontekstipiirangu, moodustavad salvestatud konteksti alistamisega sobitavad sihtmärgid rühma, mis jääb ainult kataloogi sisaldavatest sihtmärkidest ette isegi siis, kui väljundruumi pole jäänud. `priority` ja `auto` jagavad rühmad ainult siis, kui hinnang ületab käsitsi konteksti alistamist, kuid mitte rohkem kui viis korda (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` hoiab salvestatud järjekorda.
 
-See valik ei mõjuta kombinatsiooni `round-robin`, `jev`, `fusion` ja `pipeline`. Samuti ei korralda see ümber kombinatsiooni kirjeid, mis käitavad pesastatud kombinatsiooni koos `nestedComboMode: "execute"`; pesastatud kombinatsioon järgib oma seadistust. Selliste strateegiate puhul nagu `cost-optimized`, `least-used` ja `random` käivitub kiire vahemälu afiinsus hiljem ja saab sihtmärke uuesti järjestada.
+See valik ei mõjuta kombinatsiooni `round-robin`, `jev`, `fusion` ja `pipeline`. Samuti ei korralda see ümber kombinatsiooni kirjeid, mis käitavad pesastatud kombinatsiooni koos `nestedComboMode: "execute"`; pesastatud kombinatsioon järgib oma seadistust. Selliste strateegiate puhul nagu `cost-optimized`, `least-used` ja `random` käivitub kiire vahemälu afiinsus hiljem ja saab sihtmärke uuesti järjestada. `context-relay` puhul juhtub see ainult siis, kui klient saadab `prompt_cache_key`, tipptasemel või `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Eraldi, kui `evalRouting` on lubatud, saavad sobilikud hiljutised hindamistulemused sihtmärke enne ühilduvusfiltri käitamist ümber järjestada.
 
@@ -438,7 +439,7 @@ Ring-robin on komplekteeritud, mitte üks taotlus sammu kohta:
 - `connectionAwareExpansion` (kombineeritud konfiguratsioon, seejärel sätted, vaikeseade** vale** ) laiendab enne vaheldumist iga pakkujataseme sammu kontopõhisteks sihtmärkideks. B-rühma strateegiad (prioriteetne, kaalutud, ümbertöötlemine, juhuslik, p2c, vähim kasutatud, kuluoptimeeritud, lkgp, täitmine enne, rangelt juhuslik, konteksti optimeeritud, vahemälu optimeeritud, konteksti edastamine, liitmine, torujuhe, jev) säilitavad teenusepakkuja tasemel vaadet, kuni see on sisse lülitatud. Kombineeritud redaktor paljastab inherit / on / off; inherit kasutab globaalset vaikeseadet (väljas).
 - Viip-vahemälu asukoha marsruutimine (`promptCacheAffinityEnabled`, vaikimisi** tõsi** ) korraldab kinnitatud ühendused ümber, nii et vastavad vahemälu võtmed jäävad ühele kontole. See on ülimuslik ümbertöötamise ja kaalutud pööramise suhtes kinnitatud kontopõhiste sammude vahel. Kui vajate ranget pööramist, lülitage see välja jaotises Seaded → Combo vaikeseaded. Kombineeritud alistamine puudub.
 
-Eelistage ühe mudeli mitme konto vaheldumisi** üks dünaamilise konto samm** (tühi `connectionId`, terve bassein) kleepumispiiranguga `1`, mitte kolme kinnitatud `connectionId` s. Kinnitatud sammud ja sugulus ahenevad samale kontole isegi siis, kui RR loendur liigub edasi.
+Eelistage ühe mudeli mitme konto vaheldumisi** üks dünaamilise konto samm** (tühi `connectionId`, terve bassein) kleepumispiiriga `1`, mitte kolme kinnitatud `connectionId` s. Kinnitatud sammud ja sugulus ahenevad samale kontole isegi siis, kui RR loendur liigub edasi.
 
 ### Põhjenduste tagasihoidmine (lubamine)
 
