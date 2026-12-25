@@ -868,8 +868,8 @@ Bailithe ar 2026-12-23.
 | Íoslódálacha npm, na 30 lá seo caite     |   249,000+ | `omniroute`, na 30 lá roimh dháta an bhailiúcháin                                                                    |
 | Tarraingtí Docker, an dá íomhá           | 2,688,000+ | `diegosouzapw/omniroute` agus `cheaperinference/omniroute`, ó mhí Feabhra 2026                                       |
 | Gach íoslódáil sócmhainne eisiúna GitHub |   775,000+ | Suiteálaithe móide forléargais nuashonraithe, cartlanna foinseachóid, SBOManna agus pacáistí roghnacha               |
-| Baill Discord                            |      2,572 | Baill de fhreastalaí Discord an tionscadail                                                                          |
-| Baill Telegram                           |      2,410 | Baill de ghrúpa Telegram an tionscadail                                                                              |
+| Baill Discord                            |      2,578 | Baill de fhreastalaí Discord an tionscadail                                                                          |
+| Baill Telegram                           |      2,414 | Baill de ghrúpa Telegram an tionscadail                                                                              |
 | Leantóirí WhatsApp                       |        379 | Leantóirí chainéal WhatsApp an tionscadail                                                                           |
 | Íoslódálacha npm ón gcéad fhoilsiú       | 1,450,000+ | `omniroute`, 14 Feabhra – 15 Samhain 2026                                                                            |
 | Tarraingtí Docker, íomhá stairiúil       |  2,167,893 | `diegosouzapw/omniroute`, Feabhra – 29 Samhain 2026                                                                  |
@@ -1427,12 +1427,12 @@ Is leo féin teidil agus fotheidil na gcruthaitheoirí. Geallann cuid acu níos 
 
 | <img width="2000" height="0" alt=""> Ardán |   Físeáin | Amhairc aitheanta |
 | ------------------------------------------ | --------: | ----------------: |
-| YouTube                                    |     2,528 |        17,527,377 |
-| Instagram                                  |       675 |        18,210,203 |
-| TikTok                                     |       825 |        13,668,846 |
-| **Iomlán**                                 | **4,028** |    **49,406,426** |
+| YouTube                                    |     2,547 |        17,527,377 |
+| Instagram                                  |       680 |        18,210,203 |
+| TikTok                                     |       838 |        13,668,846 |
+| **Iomlán**                                 | **4,065** |    **49,406,426** |
 
-Pictiúr den 2026-12-23: **4,028 físeán uathúil** (YouTube 2,528 · TikTok 825 · Instagram 675), **49,406,426 amharc aitheanta**, **2,481 cainéal agus próifíl**. Cuirtear dúblaigh le chéile de réir URL canónach, agus coinnítear an líon is airde; ní áirítear físeáin nach bhfuil líon amharc acu fós. Athraíonn amanna bailithe de réir an ardáin.
+Pictiúr den 2026-12-23: **4,065 físeán uathúil** (YouTube 2,547 · TikTok 838 · Instagram 680), **49,406,426 amharc aitheanta**, **2,505 cainéal agus próifíl**. Cuirtear dúblaigh le chéile de réir URL canónach, agus coinnítear an líon is airde; ní áirítear físeáin nach bhfuil líon amharc acu fós. Athraíonn amanna bailithe de réir an ardáin.
 
 ### Más tusa a rinne físeán
 
@@ -2417,7 +2417,7 @@ Ceadúnas MIT - féach ar [LICENSE](../../../LICENSE) le haghaidh sonraí.
 
 **[⬆ Ar ais go dtí an barr](#omniroute--the-free-ai-gateway)** · Tógtha le ❤️ don phobal AI foinse oscailte.
 
-<sub>Cruthaithe ag <a href="https://github.com/diegosouzapw">Diego Souza</a> · OmniRoute v3.8.56 · Node ≥22.22.2 · Ceadúnas MIT · <a href="https://omniroute.online">omniroute.online</a></sub>
+<sub>Cruthaithe ag <a href="https://github.com/diegosouzapw">Diego Souza</a> · OmniRoute v3.8.57 · Node ≥22.22.2 · Ceadúnas MIT · <a href="https://omniroute.online">omniroute.online</a></sub>
 
 </div>
 <!-- Tá GitHub Discussions cumasaithe le haghaidh Ceisteanna agus Freagraí an phobail -->

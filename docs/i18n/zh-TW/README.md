@@ -868,8 +868,8 @@ Provider 的限制與資格可能變更；依賴配額前請先確認 Provider�
 | npm 近 30 天下載量               |   249,000+ | `omniroute`，收集日期前的 30 天                                                               |
 | Docker 下載次數，兩個映像檔      | 2,688,000+ | `diegosouzapw/omniroute` and `cheaperinference/omniroute`, 自 2026 年 2 月起                  |
 | 所有 GitHub 發行資產下載量       |   775,000+ | 安裝程式、更新資訊清單、原始碼封存檔、SBOM 和選用套件                                         |
-| Discord 成員                     |      2,572 | 專案 Discord 伺服器的成員                                                                     |
-| Telegram 成員                    |      2,410 | 專案 Telegram 群組的成員                                                                      |
+| Discord 成員                     |      2,578 | 專案 Discord 伺服器的成員                                                                     |
+| Telegram 成員                    |      2,414 | 專案 Telegram 群組的成員                                                                      |
 | WhatsApp 追蹤者                  |        379 | 專案 WhatsApp 頻道的追蹤者                                                                    |
 | npm 自首次發布以來的下載量       | 1,450,000+ | `omniroute`，2026 年 2 月 14 日 – 11 月 15 日                                                 |
 | Docker 歷史映像拉取次數          |  2,167,893 | `diegosouzapw/omniroute`，2026 年 2 月 – 11 月 29 日                                          |
@@ -1427,12 +1427,12 @@ Linux/systemd Quadlet 設定。
 
 | <img width="2000" height="0" alt=""> 平台 |    影片數 |   已知觀看次數 |
 | ----------------------------------------- | --------: | -------------: |
-| YouTube                                   |     2,528 |     17,527,377 |
-| Instagram                                 |       675 |     18,210,203 |
-| TikTok                                    |       825 |     13,668,846 |
-| **總計**                                  | **4,028** | **49,406,426** |
+| YouTube                                   |     2,547 |     17,527,377 |
+| Instagram                                 |       680 |     18,210,203 |
+| TikTok                                    |       838 |     13,668,846 |
+| **總計**                                  | **4,065** | **49,406,426** |
 
-2026-12-23 的快照：**4,028 部不重複影片**（YouTube 2,528 · TikTok 825 · Instagram 675）、**49,406,426 次已知觀看**、**2,481 個頻道與個人檔案**。重複項目會依標準 URL 合併，並保留最高計數；尚未有觀看次數的影片不列入計算。各平台的收集時間有所不同。
+2026-12-23 的快照：**4,065 部不重複影片**（YouTube 2,547 · TikTok 838 · Instagram 680）、**49,406,426 次已知觀看**、**2,505 個頻道與個人檔案**。重複項目會依標準 URL 合併，並保留最高計數；尚未有觀看次數的影片不列入計算。各平台的收集時間有所不同。
 
 ### 如果你製作了影片
 
@@ -2417,7 +2417,7 @@ MIT 授權條款 - 詳情請參閱 [LICENSE](../../../LICENSE)。
 
 **[⬆ 返回頂端](#omniroute--the-free-ai-gateway)** · 為開源 AI 社群用 ❤️ 打造。
 
-<sub>由 <a href="https://github.com/diegosouzapw">Diego Souza</a> 建立 · OmniRoute v3.8.56 · Node ≥22.22.2 · MIT License · <a href="https://omniroute.online">omniroute.online</a></sub>
+<sub>由 <a href="https://github.com/diegosouzapw">Diego Souza</a> 建立 · OmniRoute v3.8.57 · Node ≥22.22.2 · MIT License · <a href="https://omniroute.online">omniroute.online</a></sub>
 
 </div>
 <!-- 已啟用 GitHub 討論區，供社群問答使用 -->

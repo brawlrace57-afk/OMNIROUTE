@@ -868,8 +868,8 @@ A kó jọ ní 2026-12-23.
 | npm downloads, ọjọ́ 30 tó kọjá                 |   249,000+ | `omniroute`, ọjọ́ 30 ṣáájú ọjọ́ ìkójọpọ̀                                                                          |
 | Docker pulls, àwọn àwòrán méjèèjì             | 2,688,000+ | `diegosouzapw/omniroute` àti `cheaperinference/omniroute`, láti Fẹ́rùárì 2026                                   |
 | Gbogbo àwọn downloads ohun-ìní ìtúsílẹ̀ GitHub |   775,000+ | Àwọn olùfi sori ẹrọ pẹ̀lú àwọn manifest imudojuiwọn, àwọn àkójọpọ̀ orísun, SBOM àti àwọn pack àfikún             |
-| Àwọn ọmọ Discord                              |      2,572 | Àwọn ọmọ server Discord iṣẹ́ náà                                                                                |
-| Àwọn ọmọ Telegram                             |      2,410 | Àwọn ọmọ ẹgbẹ́ Telegram iṣẹ́ náà                                                                                 |
+| Àwọn ọmọ Discord                              |      2,578 | Àwọn ọmọ server Discord iṣẹ́ náà                                                                                |
+| Àwọn ọmọ Telegram                             |      2,414 | Àwọn ọmọ ẹgbẹ́ Telegram iṣẹ́ náà                                                                                 |
 | Àwọn olùtẹ̀lé WhatsApp                         |        379 | Àwọn olùtẹ̀lé channel WhatsApp iṣẹ́ náà                                                                          |
 | npm downloads láti ìtẹ̀jáde àkọ́kọ́              | 1,450,000+ | `omniroute`, 14 Fẹ́rùárì – 15 Nọ́vẹ́m̀bà 2026                                                                      |
 | Docker pulls, àwòrán ìtàn                     |  2,167,893 | `diegosouzapw/omniroute`, Fẹ́rùárì – 29 Nọ́vẹ́m̀bà 2026                                                            |
@@ -1428,12 +1428,12 @@ lórí port kan, nítorí náà kò sí package CLI-nìkan lọ́tọ̀ lónìí
 
 | <img width="2000" height="0" alt=""> Pẹpẹ |     Fídíò | Àwọn ìwòye tí a mọ̀ |
 | ----------------------------------------- | --------: | -----------------: |
-| YouTube                                   |     2,528 |         17,527,377 |
-| Instagram                                 |       675 |         18,210,203 |
-| TikTok                                    |       825 |         13,668,846 |
-| **Àpapọ̀**                                 | **4,028** |     **49,406,426** |
+| YouTube                                   |     2,547 |         17,527,377 |
+| Instagram                                 |       680 |         18,210,203 |
+| TikTok                                    |       838 |         13,668,846 |
+| **Àpapọ̀**                                 | **4,065** |     **49,406,426** |
 
-Àkójọpọ̀ ọjọ́ 2026-12-23: **fídíò aláìsí àtúnṣe 4,028** (YouTube 2,528 · TikTok 825 · Instagram 675), **àwọn ìwòye tí a mọ̀ 49,406,426**, **àwọn channel àti profaili 2,481**. A máa ń so àwọn àdàkọ pọ̀ nípasẹ̀ URL abínibí, a sì ń pa iye tó ga jù lọ mọ́; a kò ka àwọn fídíò tí kò tíì ní iye ìwòye. Àwọn àkókò ìkójọpọ̀ yàtọ̀ síra lórí pẹpẹ kọ̀ọ̀kan.
+Àkójọpọ̀ ọjọ́ 2026-12-23: **fídíò aláìsí àtúnṣe 4,065** (YouTube 2,547 · TikTok 838 · Instagram 680), **àwọn ìwòye tí a mọ̀ 49,406,426**, **àwọn channel àti profaili 2,505**. A máa ń so àwọn àdàkọ pọ̀ nípasẹ̀ URL abínibí, a sì ń pa iye tó ga jù lọ mọ́; a kò ka àwọn fídíò tí kò tíì ní iye ìwòye. Àwọn àkókò ìkójọpọ̀ yàtọ̀ síra lórí pẹpẹ kọ̀ọ̀kan.
 
 ### Tí o bá ṣe fídíò kan
 
@@ -2418,7 +2418,7 @@ MIT License - wo [LICENSE](../../../LICENSE) fún àwọn àlàyé.
 
 **[⬆ Padà sí òkè](#omniroute--the-free-ai-gateway)** · A fi ❤️ ṣe é fún àwùjọ AI orísun-ìmọ̀.
 
-<sub>Diego Souza ló dá a sílẹ̀ pẹ̀lú <a href="https://github.com/diegosouzapw">Diego Souza</a> · OmniRoute v3.8.56 · Node ≥22.22.2 · Ìwé-aṣẹ MIT · <a href="https://omniroute.online">omniroute.online</a></sub>
+<sub>Diego Souza ló dá a sílẹ̀ pẹ̀lú <a href="https://github.com/diegosouzapw">Diego Souza</a> · OmniRoute v3.8.57 · Node ≥22.22.2 · Ìwé-aṣẹ MIT · <a href="https://omniroute.online">omniroute.online</a></sub>
 
 </div>
 <!-- GitHub Discussions ti ṣiṣẹ́ fún Ìbéèrè àti Ìdáhùn àwùjọ -->
