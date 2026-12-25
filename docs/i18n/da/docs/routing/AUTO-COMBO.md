@@ -310,14 +310,15 @@ Indstillingen ændrer kun rækkefølgen. Det hæver aldrig klientens `max_tokens
 - En anmodning i OpenAI-format går til et mål i Claude-format med et numerisk tænkende budget. Oversætteren tilføjer dette budget til `max_tokens`, op til målets loft (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`).
 - `OMNIROUTE_REASONING_MIN_BUDGET` er sat over den ønskede værdi. OmniRoute hæver derefter `max_tokens` til den etage, op til målets loft.
 
-Fire ting begrænser forandringen:
+Fem ting begrænser forandringen:
 
-- Et mål, der er sat til kun at rykke frem ved kvoteopbrug, bevarer sin plads, og ikke senere går målet foran det.
+- Et mål, der kun er sat til at rykke frem ved kvoteopbrug, bevarer sin plads, og ikke senere går målet foran det.
 - I en `weighted` -kombination kommer et mål, hvis skridt har vægt `0` aldrig frem. Det forbliver et tilbagefald.
 - Et mål med et ukendt kontekstvindue passerer aldrig et, der vides at passe.
+- Intet mål flytter sig fra en kontekstgruppe til en anden. Når anmodningen estimeres til at overskride et måls kendte kontekstgrænse, danner tilpasningsmålene med en lagret konteksttilsidesættelse en gruppe, der forbliver foran de kun kataloget, selv uden noget outputrum tilbage. `priority` og `auto` opdeler kun grupperne, når estimatet er over en manuel konteksttilsidesættelse, men ikke mere end fem gange det (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` holder den gemte rækkefølge.
 
-Indstillingen har ingen effekt i `round-robin`, `jev`, `fusion` og `pipeline` kombinationer. Den omorganiserer heller ikke indtastningerne i en kombination, der kører en indlejret kombination med `nestedComboMode: "execute"`; den indlejrede kombination følger sin egen indstilling. I strategier som `cost-optimized`, `least-used` og `random` kører prompt-cache-affinitet senere og kan omorganisere målene igen.
+Indstillingen har ingen effekt i `round-robin`, `jev`, `fusion` og `pipeline` kombinationer. Den omarrangerer heller ikke indgange i en kombination, der kører en indlejret kombination med `nestedComboMode: "execute"`; den indlejrede kombination følger sin egen indstilling. I strategier som `cost-optimized`, `least-used` og `random` kører prompt-cache-affinitet senere og kan omarrangere målene igen. I `context-relay` sker det kun, når klienten sender en `prompt_cache_key`, på øverste niveau eller i `metadata` (`open-sse/services/combo/targetResolution.ts`).
 
 Separat, hvis `evalRouting` er aktiveret, kan kvalificerede seneste evalueringsresultater omarrangere mål, før kompatibilitetsfilteret kører.
 
@@ -350,7 +351,7 @@ Valgfri `config.agenticOrchestration.contextCompaction` anvender et separat nytt
 }
 ```
 
-Disse er serialiserede JSON tegnbudgetter valgt af operatøren, ikke token-kontekstvinduer eller garanterede opstrømsgrænser. Den nøjagtige model IDs tilsidesætter standarden. Over tærsklen fjerner komprimering identiske værktøjsdefinitioner, trimmer overdimensionerede værktøjsbeviser med en sammenfatning og fjerner gamle komplette historiegrupper mod målforholdet. Den beholder system/developer -instruktioner, den seneste brugeranmodning, den sidste værktøjsrunde inklusive parallel calls/results og Gemini førende routing-instruktion. Instruktioner på øverste niveau og værktøjsindstillinger bevares. En udeladelsesmarkør registrerer fjernet historie; dette er deterministisk trimning, ikke en semantisk opsummering. Hvis den fastgjorte kontekst stadig overstiger budgettet, returnerer anmodningen 413, før modellen kontaktes. Med komprimering deaktiveret eller under tærsklen passerer anmodningen uændret.
+Disse er serialiserede JSON tegnbudgetter valgt af operatøren, ikke token-kontekstvinduer eller garanterede opstrømsgrænser. Den nøjagtige model IDs tilsidesætter standarden. Over tærsklen fjerner komprimering identiske værktøjsdefinitioner, trimmer overdimensionerede værktøjsbeviser med en sammenfatning og fjerner gamle komplette historiegrupper mod målforholdet. Den beholder system/developer -instruktioner, den seneste brugeranmodning, den sidste værktøjsrunde inklusive parallel calls/results og Gemini førende routing-instruktion. Instruktioner og værktøjsindstillinger på øverste niveau er bevaret. En udeladelsesmarkør registrerer fjernet historie; dette er deterministisk trimning, ikke en semantisk opsummering. Hvis den fastgjorte kontekst stadig overstiger budgettet, returnerer anmodningen 413, før modellen kontaktes. Med komprimering deaktiveret eller under tærsklen passerer anmodningen uændret.
 
 På værktøjsresultatfortsættelser stopper OmniRoute også udførelsen, når to på hinanden følgende afsluttede runder gentager de samme værktøjskald med uændrede resultater, eller når hvert eksplicit markeret resultat i to på hinanden følgende runder mislykkedes. Ændrede resultater tillader gentagne opkald (f.eks. polling). Vagten nulstiller på en ny brugeranmodning, grupperer parallelle opkald i én runde og understøtter Anthropic, Chat-afslutninger, Svar og Gemini -historier. Planlæggeren modtager årsagen og ejer det endelige svar, selvom den anmoder om endnu en værktøjsrunde.
 
@@ -376,7 +377,7 @@ Round-robin er batchet, ikke én anmodning pr. trin:
 - `connectionAwareExpansion` (combo config, derefter indstillinger, standard** falsk** ) udvider hvert trin på udbyderniveau til mål pr. konto før rotation. Gruppe-B-strategier (prioritet, vægtet, round-robin, tilfældig, p2c, mindst brugt, omkostningsoptimeret, lkgp, fill-first, strict-random, kontekstoptimeret, cache-optimeret, kontekst-relæ, fusion, pipeline, jev) bevarer en visning på udbyderniveau, indtil dette er aktiveret. Kombinationseditoren afslører arv / til / fra; inherit bruger den globale standard (fra).
 - Prompt-cache lokalitetsrouting (`promptCacheAffinityEnabled`, standard** ægte** ) omarrangerer fastgjorte forbindelser, så matchende cache-nøgler forbliver på én konto. Det har forrang over round-robin og vægtet rotation på tværs af fastgjorte trin pr. konto. Slå det fra under Indstillinger → Combo standarder, hvis du har brug for streng rotation. Der er ingen per-kombination tilsidesættelse.
 
-For multi-konto rotation på én model, foretrækkes** ét dynamisk kontotrin** (tom `connectionId`, hel pool) med sticky limit `1`, ikke tre pinned `connectionId` s. Fastgjorte trin plus affinitet kollapser på den samme konto, selv mens RR tælleren går videre.
+For multi-konto rotation på én model, foretrækkes** ét dynamisk kontotrin** (tom `connectionId`, hel pool) med sticky limit `1`, ikke tre fastgjorte `connectionId` s. Fastgjorte trin plus affinitet kollapser på den samme konto, selv mens RR tælleren går videre.
 
 ### Begrundelse for tilbageholdelse (opt-in)
 

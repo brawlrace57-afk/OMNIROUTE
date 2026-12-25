@@ -358,7 +358,7 @@ OmniRoute-nın kombo mühərriki dəstəkləyir** 22 marşrutlaşdırma strategi
 
 `priority` komboda saxlanan sifarişlə başlayır. Bu, ilk konfiqurasiya edilmiş hədəfin hər sorğu üçün cəhd ediləcəyi vədi deyil, əsasdır.
 
-Məsələn, qısa sorğu saxlanmış sifarişi saxlaya bilər, uzun sorğu isə ilk olaraq daha aşağı səviyyəli modeli sınaya bilər. Sorğunun hədəfin məlum kontekst limitini keçdiyi təxmin edilirsə və bir neçə namizəd qalırsa, uyğunluq filtri uyğun görünən hədəfləri təşviq edə bilər. Qiymətləndirmə həm giriş, həm də tələb olunan çıxış büdcəsini əhatə edə bilər. Təqdim olunan hədəflər saxlanmış qaydada saxlanılır və kiçik ölçülü və ya naməlum kontekst pəncərəsi olan hədəflər də saxlanmış qaydada onları izləyir. Kiçik ölçülü və ya naməlum kontekst pəncərəsi özlüyündə çətin bir istisna deyil. Bir hal hələ də uyğun hədəfləri yenidən sıralayır: təxmin əl ilə kontekstdən üstün olan, lakin onun beş qatından çox olmadıqda, əvvəlcə saxlanmış əvəzləmə ilə uyğun hədəflər, sonra əl ilə dəyişdirmə hədəfi, sonra limiti yalnız kataloqdan gələn uyğun hədəflər gedir. Saxlanılan ləğvetmə avtomatik model kəşfindən, eləcə də operatorun redaktəsindən gələ bilər.
+Məsələn, qısa sorğu saxlanmış sifarişi saxlaya bilər, uzun sorğu isə ilk olaraq daha aşağı səviyyəli modeli sınaya bilər. Sorğunun hədəfin məlum kontekst limitini keçdiyi təxmin edilirsə və bir neçə namizəd qalırsa, uyğunluq filtri uyğun görünən hədəfləri təşviq edə bilər. Təxminə həm giriş, həm də tələb olunan çıxış büdcəsi daxil ola bilər. Təqdim olunan hədəflər saxlanmış qaydada saxlanılır və kiçik ölçülü və ya naməlum kontekst pəncərəsi olan hədəflər də yadda saxlanmış qaydada onları izləyir. Kiçik ölçülü və ya naməlum kontekst pəncərəsi özlüyündə çətin bir istisna deyil. Bir hal hələ də uyğun hədəfləri yenidən sıralayır: təxmin əl ilə kontekstdən üstün olan, lakin onun beş qatından çox olmadıqda, əvvəlcə saxlanmış əvəzləmə ilə uyğun hədəflər, sonra əl ilə dəyişdirmə hədəfi, sonra limiti yalnız kataloqdan gələn uyğun hədəflər gedir. Saxlanılan ləğvetmə avtomatik model kəşfindən, eləcə də operatorun redaktəsindən gələ bilər.
 
 Kombo seçimi `demoteZeroOutputHeadroom`, defolt olaraq söndürülür, tələb olunan çıxışa da sıranı dəyişməyə imkan verir. Bununla, sorğu əsaslandırma tələb etdikdə və əsaslandırma hədəfinin məlum çıxış tavanı `max_tokens` bərabər olduqda, məlum daha böyük tavanı olan sonrakı hədəflər ondan əvvəl sınaqdan keçirilir, çünki cavab başlamazdan əvvəl əsaslandırma bütün büdcədən istifadə edə bilər. Onu kombinin qabaqcıl parametrlərində yandırın ("Əvvəlcə daha çox çıxış otağı olan modelləri sınayın") və ya kombonun `config` də təyin edin. Qlobal kombo defoltları və provayder onu rədd edir.
 
@@ -367,14 +367,15 @@ Seçim yalnız sıranı dəyişir. O, heç vaxt müştərinin `max_tokens` yüks
 - OpenAI formatlı sorğu rəqəmsal düşünmə büdcəsi olan Claude formatlı hədəfə gedir. Tərcüməçi həmin büdcəni `max_tokens`, hədəfin tavanına (`open-sse/translator/request/openai-to-claude/thinkingBudget.ts`) qədər əlavə edir.
 - `OMNIROUTE_REASONING_MIN_BUDGET` tələb olunan dəyərdən yuxarı təyin edilir. OmniRoute sonra `max_tokens` həmin mərtəbəyə, hədəfin tavanına qədər qaldırır.
 
-Dörd şey dəyişikliyi məhdudlaşdırır:
+Beş şey dəyişikliyi məhdudlaşdırır:
 
 - Yalnız kvota tükəndikdə irəliləmək üçün təyin olunmuş hədəf öz yerini saxlayır və heç bir sonrakı hədəf ondan irəli getmir.
-- `weighted` kombinasiyasında addımı `0` çəkisi olan hədəf heç vaxt irəli getmir. Bu, bir geriləmə olaraq qalır.
+- `weighted` kombinasiyasında addımı çəkisi `0` olan hədəf heç vaxt irəli getmir. Bu, bir geriləmə olaraq qalır.
 - Naməlum kontekst pəncərəsi olan hədəf heç vaxt uyğun olduğu məlum olanı keçmir.
+- Heç bir hədəf bir kontekst qrupundan digərinə keçmir. Sorğunun hədəfin məlum kontekst limitini keçdiyi təxmin edildikdə, saxlanmış kontekstlə uyğun gələn hədəflər, hətta heç bir çıxış otağı qalmasa da, yalnız kataloq üçün olanları qabaqlayan qrup təşkil edir. `priority` və `auto` qrupları yalnız təxmin əl ilə kontekst ləğv etmədən yuxarı olduqda, lakin onun beş qatından çox olmadıqda bölür (`open-sse/services/combo/comboStructure.ts`).
 - `outputLimitAdvisory: true` saxlanan sifarişi saxlayır.
 
-Seçim `round-robin`, `jev`, `fusion` və `pipeline` kombinlərində heç bir təsiri yoxdur. O, həmçinin `nestedComboMode: "execute"` ilə iç içə kombo işlədən kombo girişlərini yenidən sıralamır; iç-içə qurulmuş kombo öz parametrini izləyir. `cost-optimized`, `least-used` və `random` kimi strategiyalarda operativ keş yaxınlığı daha sonra işləyir və hədəfləri yenidən sıralaya bilər.
+Seçim `round-robin`, `jev`, `fusion` və `pipeline` kombinlərində heç bir təsiri yoxdur. O, həmçinin `nestedComboMode: "execute"` ilə iç içə kombo işlədən kombo girişlərini yenidən sıralamır; iç-içə qurulmuş kombo öz parametrini izləyir. `cost-optimized`, `least-used` və `random` kimi strategiyalarda operativ keş yaxınlığı daha sonra işləyir və hədəfləri yenidən sıralaya bilər. `context-relay` də bu, yalnız müştəri `prompt_cache_key` göndərdikdə baş verir, yuxarı səviyyədə və ya `metadata` da (`open-sse/services/combo/targetResolution.ts`).
 
 Ayrı-ayrılıqda, `evalRouting` aktiv edilərsə, uyğun olan son qiymətləndirmə nəticələri uyğunluq filtri işə düşməzdən əvvəl hədəfləri yenidən sıralaya bilər.
 
@@ -395,7 +396,7 @@ Ciddi fırlanma üçün `round-robin` istifadə edin; `weighted` üzrə bərabə
 
 Ən azı iki modeli olan `pipeline` kombinatı `config.agenticOrchestration.enabled` ilə planner/executor marşrutlaşdırmasına qoşula bilər. Birinci hədəf planlaşdırma və yekun cavablara sahibdir; ikinci hədəf müştəri-doğma alət zənglərini yayır. OmniRoute sorğu protokolundan alət nəticələrinin davamını aşkarlayır, planlaşdırıcıdan başqa bir alət dövrəsinə ehtiyac olub-olmadığını soruşur və dinamik olaraq ya icraçı, ya da planlaşdırıcını müştərinin üzləşdiyi son addım edir.
 
-Könüllü `config.agenticOrchestration.contextCompaction` hər planlaşdırıcı və ya icraçı göndərişindən əvvəl ayrıca faydalı yük büdcəsi tətbiq edir. Onu açıq şəkildə aktivləşdirin:
+Könüllü `config.agenticOrchestration.contextCompaction` hər planlaşdırıcı və ya icraçı göndərişindən əvvəl ayrıca faydalı yük büdcəsi tətbiq edir. Bunu açıq şəkildə aktivləşdirin:
 
 ```json
 {
@@ -407,11 +408,11 @@ Könüllü `config.agenticOrchestration.contextCompaction` hər planlaşdırıc�
 }
 ```
 
-Bunlar operator tərəfindən seçilən seriallaşdırılmış JSON simvol büdcələridir, token kontekst pəncərələri və ya zəmanətli yuxarı axın limitləri deyil. Dəqiq model IDs standartı ləğv edir. Həddən yuxarı olan sıxlaşdırma eyni alət təriflərini silir, həzmlə böyük ölçülü alət sübutlarını kəsir və hədəf nisbətinə doğru köhnə tam tarix qruplarını silir. O system/developer təlimatlarını, ən son istifadəçi sorğusunu, paralel calls/results daxil olmaqla sonuncu alət dövrəsini və Gemini-nin aparıcı marşrutlaşdırma təlimatını saxlayır. Ən yüksək səviyyəli təlimatlar və alət parametrləri qorunur. Boşluq işarəsi silinmiş tarixçəni qeyd edir; bu semantik xülasə deyil, deterministik kəsmədir. Sabitlənmiş kontekst hələ də büdcəni aşırsa, modellə əlaqə saxlamazdan əvvəl sorğu 413 qaytarır. Sıxlaşdırma qeyri-aktiv olduqda və ya həddən aşağı olduqda sorğu dəyişməz olaraq keçir.
+Bunlar operator tərəfindən seçilmiş seriallaşdırılmış JSON simvol büdcələridir, token kontekst pəncərələri və ya zəmanətli yuxarı axın limitləri deyil. Dəqiq model IDs standartı ləğv edir. Həddən yuxarı olan sıxlaşdırma eyni alət təriflərini silir, həzmlə böyük ölçülü alət sübutlarını kəsir və hədəf nisbətinə doğru köhnə tam tarix qruplarını silir. O system/developer təlimatlarını, ən son istifadəçi sorğusunu, paralel calls/results daxil olmaqla sonuncu alət dövrəsini və Gemini-nin aparıcı marşrutlaşdırma təlimatını saxlayır. Ən yüksək səviyyəli təlimatlar və alət parametrləri qorunur. Boşluq işarəsi silinmiş tarixçəni qeyd edir; bu semantik xülasə deyil, deterministik kəsmədir. Sabitlənmiş kontekst hələ də büdcəni aşırsa, modellə əlaqə saxlamazdan əvvəl sorğu 413 qaytarır. Sıxlaşdırma qeyri-aktiv olduqda və ya həddən aşağı olduqda sorğu dəyişməz olaraq keçir.
 
 Alət-nəticə davamlarında, iki ardıcıl tamamlanmış tur eyni alət çağırışlarını dəyişməz nəticələrlə təkrar etdikdə və ya ardıcıl iki raundda hər bir açıq şəkildə qeyd olunan nəticə uğursuz olduqda OmniRoute icranı dayandırır. Dəyişən nəticələr təkrar zənglərə icazə verir (məsələn, sorğu). Mühafizəçi yeni istifadəçi tələbi ilə sıfırlanır, paralel zəngləri bir raundda qruplaşdırır və Anthropic, Söhbət Tamamlamaları, Cavablar və Gemini tarixçələrini dəstəkləyir. Planlaşdırıcı səbəbi alır və başqa bir alət turu tələb etsə belə, yekun cavabın sahibidir.
 
-İkinci hədəfdən sonra əlavə modellərə icraçı ehtiyat nüsxələri sifariş edilir. Uğursuz HTTP cavabı və ya nəqliyyat istisnası eyni planlaşdırıcı qərarını və yerli alətləri daşıyaraq növbəti icraçıya doğru irəliləyir, lakin həmin icraçının öz addımı tez və həll edilmiş əlaqədir. İlk uğurlu cavab SSE axını da daxil olmaqla dəyişməz olaraq qaytarılır; uğurlu yayımdan sonra uğursuzluqlar burada təkrar sınana bilməz. Bütün icraçılar uğursuz olarsa, sonuncu uğursuzluq qaytarılır. Müştəri göndərməni dayandırır.
+İkinci hədəfdən sonra əlavə modellərə icraçı ehtiyat nüsxələri sifariş edilir. Uğursuz HTTP cavabı və ya nəqliyyat istisnası eyni planlaşdırıcı qərarını və yerli alətləri daşıyaraq növbəti icraçıya doğru irəliləyir, lakin həmin icraçının öz addımı tez və həll edilmiş əlaqədir. İlk uğurlu cavab SSE axını da daxil olmaqla dəyişməz olaraq qaytarılır; uğurlu yayımdan sonra uğursuzluqlar burada təkrar sınaqdan keçirilə bilməz. Bütün icraçılar uğursuz olarsa, sonuncu uğursuzluq qaytarılır. Müştəri göndərməni dayandırır.
 
 ```json
 {
@@ -461,7 +462,7 @@ Varsayılan olaraq, kombinasiya ilk hadisənin əsaslandırma apardığı anda a
 
 Yuxarıdakı tutma əsaslandırma zamanı kəsməni idarə edir. Cavabın bir hissəsi müştəriyə çatdıqdan sonra kəsilmə fərqli bir vəziyyətdir: kombo onu növbəti hədəfdə davam etdirə bilər.
 
-- `COMBO_STREAM_CHECKPOINT_ENABLED` funksiyasının bayrağına ehtiyac duyur (defolt** off** ), `resumeStreamFromCheckpoint: true` kombinasiyasında** sahibi** konfiqurasiya və boş olmayan `reasoningCheckpointProviders`; sadalanan provayderin yalnız sonrakı hədəfi öz üzərinə götürə bilər. Bu `retainReasoningBeforeAnswer` lazım deyil.
+- `COMBO_STREAM_CHECKPOINT_ENABLED` funksiyasının bayrağına ehtiyac duyur (defolt** off** ), `resumeStreamFromCheckpoint: true` kombinasiyasında** sahibi** konfiqurasiya və boş olmayan `reasoningCheckpointProviders`; sadalanan provayderin yalnız sonrakı hədəfi öz üzərinə götürə bilər. Bunun `retainReasoningBeforeAnswer` ehtiyacı yoxdur.
 - Sahə saxlama ilə eynidir (axın, tək seçimli Söhbət Tamamlamaları, düz mətn tarixçəsi, bağlı sessiya və ya bərkidilmiş model, ardıcıl göndərmə).
 - Bir `maxGlobalAttempts` yuvasından istifadə edərək, normal qapılar tərəfindən qəbul edilən kəsik başına bir dəyişdirmə. O, çatdırılan mətndən dəqiq lövbəri əks etdirməlidir; müştəri bundan sonra yalnız aşağıdakıları alır. Uyğun lövbər olmadan və ya hər hansı bir uğursuzluq halında, müştəri öz prefiksini saxlayır və orijinal uğursuzluğu alır.
 
