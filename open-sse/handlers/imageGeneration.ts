@@ -96,6 +96,7 @@ import { handleGeminiAiImageGeneration } from "./imageGeneration/providers/gemin
 import { handleBlackForestLabsImageGeneration } from "./imageGeneration/providers/blackForestLabs.ts";
 import { handleRenderhourImageGeneration } from "./imageGeneration/providers/renderhour.ts";
 import { handleWavespeedImageGeneration } from "./imageGeneration/providers/wavespeed.ts";
+import { handleImagineArtImageGeneration } from "./imageGeneration/providers/imagineart.ts";
 import { handleQoderImageGeneration } from "./imageGeneration/providers/qoder.ts";
 import {
   fanOutSingleImageCalls,
@@ -756,6 +757,18 @@ export async function handleImageGeneration({
 
   if (providerConfig.format === "wavespeed-image") {
     return handleWavespeedImageGeneration({
+      model,
+      provider,
+      providerConfig,
+      body,
+      credentials,
+      log,
+      signal,
+    });
+  }
+
+  if (providerConfig.format === "imagineart-image") {
+    return handleImagineArtImageGeneration({
       model,
       provider,
       providerConfig,
@@ -2615,7 +2628,7 @@ function shouldIncludeStabilityMask(model) {
   ]).has(model);
 }
 
-export async function normalizeProviderImagePayload(payload, body, log, defaultFormat) {
+export async function normalizeProviderImagePayload(payload, body, log, defaultFormat, signal?) {
   const candidates = [];
 
   const pushCandidate = (value) => {
@@ -2641,7 +2654,7 @@ export async function normalizeProviderImagePayload(payload, body, log, defaultF
 
   const normalized = [];
   for (const candidate of candidates) {
-    const item = await normalizeProviderImageCandidate(candidate, body, defaultFormat);
+    const item = await normalizeProviderImageCandidate(candidate, body, defaultFormat, signal);
     if (item) normalized.push(item);
   }
 
@@ -2655,7 +2668,7 @@ export async function normalizeProviderImagePayload(payload, body, log, defaultF
   return normalized;
 }
 
-async function normalizeProviderImageCandidate(candidate, body, defaultFormat) {
+async function normalizeProviderImageCandidate(candidate, body, defaultFormat, signal?) {
   const wantsBase64 = body?.response_format === "b64_json" || defaultFormat === "b64_json";
   let url = null;
   let b64 = null;
@@ -2677,7 +2690,7 @@ async function normalizeProviderImageCandidate(candidate, body, defaultFormat) {
   }
 
   if (wantsBase64 && !b64 && url) {
-    b64 = (await resolveImageSource(url)).base64;
+    b64 = (await resolveImageSource(url, signal)).base64;
   }
 
   if (url && !wantsBase64) {
